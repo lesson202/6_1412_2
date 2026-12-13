@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Урок 28. Інформаційні моделі. Математичні моделі</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4EEDF; --fg:#1E2B24; --mute:#5E6B63; --card:#FFFBF2; --soft:#EAE2CD; --line:rgba(30,43,36,.18);
+  --acc:#1F6B4E; --acc2:#C2410C; --gold:#B7791F; --blue:#2563EB;
+  --ok:#0B7A3E; --ok-bg:#DDF3E4; --bad:#B3261E; --bad-bg:#FFE3DE;
+  --paper:#FFFFFF; --ink:#222;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1A15; --fg:#EDE7D6; --mute:#A7B3AA; --card:#16241D; --soft:#1F3128; --line:rgba(237,231,214,.16);
+    --acc:#4ADE9B; --acc2:#FB923C; --gold:#FBBF24; --blue:#60A5FA;
+    --ok:#7BE3A8; --ok-bg:#12301F; --bad:#FF9E95; --bad-bg:#3A1B18;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1A15; --fg:#EDE7D6; --mute:#A7B3AA; --card:#16241D; --soft:#1F3128; --line:rgba(237,231,214,.16);
+  --acc:#4ADE9B; --acc2:#FB923C; --gold:#FBBF24; --blue:#60A5FA;
+  --ok:#7BE3A8; --ok-bg:#12301F; --bad:#FF9E95; --bad-bg:#3A1B18;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 "Manrope","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 32px;background-attachment:local}
+.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.12;margin:0}
+h2{font-size:clamp(24px,4vw,34px);font-weight:800}
+h3{font-size:19px;font-weight:600;margin:18px 0 8px}
+p{margin:0 0 12px}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.note{font-size:14px;color:var(--mute)}
+mark{background:#FDE68A;color:#1E2B24;padding:0 .2em;border-radius:3px}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.btn{font:800 15px "Manrope",sans-serif;background:var(--acc);color:var(--card);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn.rust{background:var(--acc2);color:#fff}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.msg{min-height:1.5em;margin:10px 0 0;font-weight:700}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+.pts{font:700 12px "JetBrains Mono",monospace;padding:3px 9px;border-radius:6px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.pts.full{background:var(--ok-bg);color:var(--ok)}
+
+/* top */
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 0 0}
+.who{display:flex;gap:8px;align-items:center;flex:1 1 260px;justify-content:flex-end}
+.who label{font-weight:800}
+.who input{flex:0 1 260px;min-width:0;font:inherit;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;padding:26px 0 10px}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.stamp{display:inline-block;font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc2);border:2px solid var(--acc2);border-radius:6px;padding:3px 10px;transform:rotate(-2deg);margin-bottom:12px}
+.hero h1{font-size:clamp(34px,6vw,60px);font-weight:800;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero .lead{font-size:18px;margin-top:14px;max-width:32em}
+.plan{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding:0;list-style:none}
+.plan li{font:700 13px "JetBrains Mono",monospace;padding:4px 10px;border-radius:999px;background:var(--card);border:1.5px solid var(--line)}
+.plan li a{color:inherit;text-decoration:none}
+
+/* cube */
+.cubebox{display:flex;flex-direction:column;align-items:center}
+.scene{--s:250px;width:var(--s);height:var(--s);perspective:900px;margin:40px auto 64px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+@media (max-width:420px){.scene{--s:220px}}
+.scene:active{cursor:grabbing}
+.cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.cube.drag{transition:none}
+@media (prefers-reduced-motion:reduce){.cube{transition:none}}
+.face{position:absolute;inset:0;border-radius:16px;padding:12px;background:var(--card);border:2px solid var(--fg);box-shadow:inset 0 0 0 5px var(--card),inset 0 0 0 6px var(--line);display:flex;flex-direction:column;gap:6px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:13px;line-height:1.4}
+.face .lab{font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2)}
+.face h4{margin:0;font:800 17px "Fraunces",serif}
+.face svg{flex:1;min-height:0;width:100%}
+.face table{border-collapse:collapse;width:100%;font-size:12.5px}
+.face td{border:1px solid var(--line);padding:2px 6px}
+.face pre{margin:0;font:500 11.5px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:8px}
+.f-front{transform:translateZ(calc(var(--s)/2))}
+.f-right{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.f-back{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.f-left{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.f-top{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+.f-bottom{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.facebtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.facebtns button{font:700 13px "Manrope",sans-serif;padding:6px 11px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.facebtns button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* sections */
+section.blk{padding:40px 0 6px}
+.kick{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc2);margin:0 0 6px;text-transform:uppercase}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card{background:var(--card);border:2px solid var(--fg);border-radius:16px;padding:clamp(14px,3vw,22px);box-shadow:6px 6px 0 var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.def{border-left:6px solid var(--acc);padding:10px 14px;background:var(--soft);border-radius:0 12px 12px 0;margin:0 0 12px;font-size:17px}
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form{border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.form b{display:block;font:800 16px "Fraunces",serif;margin-bottom:2px}
+.form span{font-size:14px;color:var(--mute)}
+.form i{font-style:normal;font:700 22px "JetBrains Mono",monospace;color:var(--acc)}
+.vs{width:100%;border-collapse:collapse;font-size:15px}
+.vs th,.vs td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.vs th{background:var(--soft)}
+.tscroll{overflow-x:auto}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 10px;padding:0;list-style:none}
+@media (max-width:700px){.steps{grid-template-columns:1fr}}
+.steps button{width:100%;height:100%;text-align:left;font:700 14px "Manrope",sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.steps button b{display:block;font:800 22px "Fraunces",serif;color:var(--acc)}
+.steps button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.stepout{min-height:3.2em;padding:10px 14px;border-radius:12px;background:var(--soft)}
+.myth{display:grid;gap:8px}
+.myth .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
+.myth .row .t{flex:1 1 260px;font-weight:600}
+.myth .row button{font:800 13px "Manrope",sans-serif;padding:5px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.myth .row.right{border-color:var(--ok);background:var(--ok-bg)}
+.myth .row.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.myth .row .ex{flex-basis:100%;font-size:14px}
+
+/* tasks */
+.task{margin-top:18px}
+.task h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:0}
+.task h3 .n{font:800 13px "JetBrains Mono",monospace;background:var(--fg);color:var(--bg);border-radius:6px;padding:2px 8px}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ptabs button{font:700 14px "Manrope",sans-serif;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.ptabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.ptabs button.done::after{content:" ✓";color:var(--ok)}
+.ptabs button[aria-selected="true"].done::after{color:inherit}
+.props{display:flex;flex-wrap:wrap;gap:8px}
+.prop{font:700 14px "Manrope",sans-serif;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.prop[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.prop.right{border-color:var(--ok);background:var(--ok-bg)}
+.prop.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.prop.miss{border-style:dashed;border-color:var(--ok)}
+.txt{background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 16px;border:1px solid var(--line);font:16px/1.6 Georgia,serif}
+.mtab{width:100%;border-collapse:collapse;font-size:15px}
+.mtab th,.mtab td{border:1.5px solid var(--line);padding:6px 8px;text-align:left}
+.mtab th{background:var(--soft)}
+.mtab input{width:100%;min-width:90px;font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.mtab input.right{border-color:var(--ok);background:var(--ok-bg)}
+.mtab input.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.speed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+@media (max-width:700px){.speed{grid-template-columns:1fr}}
+.sp-stage{perspective:800px}
+.sp-card{min-height:170px;border-radius:16px;border:2px solid var(--fg);background:var(--paper);color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px;font:800 22px/1.25 "Fraunces",serif;box-shadow:6px 6px 0 var(--line)}
+.sp-card small{display:block;font:700 12px "JetBrains Mono",monospace;color:#7a7a7a;margin-bottom:8px}
+.sp-card .ex{font:500 15px "JetBrains Mono",monospace;margin-top:8px;color:#444}
+.sp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sp-btns button{font:800 16px "Manrope",sans-serif;padding:14px 10px;border-radius:12px;border:2px solid var(--fg);background:var(--card);color:var(--fg);cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+.sp-btns button:disabled{opacity:.5;cursor:default}
+.sp-bar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden;margin:10px 0 6px}
+.sp-bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.garden{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+@media (max-width:700px){.garden{grid-template-columns:1fr}}
+.garden svg{width:100%;height:auto;display:block;background:var(--paper);border-radius:12px;border:1px solid var(--line)}
+.sl{display:grid;grid-template-columns:5.5em 1fr 3em;gap:8px;align-items:center;margin-bottom:8px}
+.sl input{width:100%}
+.sl output{font:700 16px "JetBrains Mono",monospace;text-align:right}
+.calc{font:700 17px "JetBrains Mono",monospace;background:var(--soft);border-radius:10px;padding:10px 12px;line-height:1.8}
+.fx{display:grid;gap:12px}
+.fxi{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.fxi.done{border-color:var(--ok)}
+.fxi p{margin-bottom:8px}
+.slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:46px;padding:6px 10px;border-radius:10px;background:var(--paper);color:var(--ink);border:2px dashed var(--line);font:700 18px "JetBrains Mono",monospace}
+.slot .lhs{color:#1F6B4E}
+.slot .tk{border:0;background:#EAE2CD;color:#1E2B24;font:700 18px "JetBrains Mono",monospace;padding:3px 10px;border-radius:8px;cursor:pointer}
+.slot .ph{color:#999;font:500 14px "Manrope",sans-serif}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pal button{font:700 17px "JetBrains Mono",monospace;min-width:44px;padding:6px 10px;border-radius:9px;border:2px solid var(--fg);background:var(--card);color:var(--fg);cursor:pointer}
+.pal .x{font:700 13px "Manrope",sans-serif;border-color:var(--line)}
+.chart svg{width:100%;height:auto;display:block;background:var(--paper);border-radius:12px;border:1px solid var(--line)}
+.qrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0}
+.qrow label{flex:1 1 260px;font-weight:600}
+.qrow select{font:inherit;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--fg)}
+.qrow select.right{border-color:var(--ok);background:var(--ok-bg)}
+.qrow select.wrong{border-color:var(--bad);background:var(--bad-bg)}
+
+/* test */
+.q{border:0;margin:0 0 16px;padding:0;min-width:0}
+.q legend{font-weight:800;margin-bottom:8px;padding:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px}
+.opt{text-align:left;font:600 15px "Manrope",sans-serif;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);cursor:pointer}
+.opt.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:6px;font-size:14.5px;padding:7px 10px;border-radius:10px}
+.fb.ok{background:var(--ok-bg);color:var(--ok)}.fb.no{background:var(--bad-bg);color:var(--bad)}
+
+/* model card */
+.mk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.mk{grid-template-columns:1fr}}
+.fld{display:grid;gap:4px;margin-bottom:10px}
+.fld label{font-weight:800;font-size:14px}
+.fld input,.fld select{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);width:100%}
+.rows{display:grid;gap:6px}
+.rows .r{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+.rows input{min-width:0;font:inherit;padding:7px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg)}
+.rows button{border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:0 10px;cursor:pointer;font-weight:800}
+.flip{perspective:1000px;height:340px}
+.flip .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .side{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);color:var(--ink);border:2px solid #1E2B24;box-shadow:6px 6px 0 var(--line);overflow:auto}
+.flip .bk{transform:rotateY(180deg)}
+.flip .side .lab{font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;color:#C2410C;text-transform:uppercase}
+.flip .side h4{font:800 24px "Fraunces",serif;margin:4px 0 8px}
+.flip .side table{border-collapse:collapse;width:100%;font-size:14px}
+.flip .side td,.flip .side th{border:1px solid #c9c2ad;padding:5px 8px;text-align:left}
+.flip .side th{background:#F4EEDF}
+.flip .side .hole{position:absolute;left:50%;bottom:10px;width:34px;height:10px;margin-left:-17px;border-radius:6px;background:#EAE2CD}
+
+/* summary */
+.sum{width:100%;border-collapse:collapse;font-size:15px}
+.sum td,.sum th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.sum td:last-child,.sum th:last-child{text-align:right;font-family:"JetBrains Mono",monospace}
+.grade{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.grade .big{font:800 56px/1 "Fraunces",serif;color:var(--acc)}
+footer{margin:40px 0 30px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.float{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;font:800 14px "JetBrains Mono",monospace;background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button type="button" class="btn rust" id="clearTop">Очистити</button>
+    <div class="who"><label for="name">Ім’я</label><input id="name" type="text" autocomplete="off"></div>
+  </div>
+
+  <header class="hero">
+    <div>
+      <span class="stamp">УРОК 28 · ТЕМА 5. МОДЕЛЮВАННЯ</span>
+      <h1>Інформаційні <em>моделі</em>. Математичні моделі</h1>
+      <p class="lead">Один кіт — шість моделей. Покрути куб: на кожній грані той самий Мурчик, але описаний по-різному. Сьогодні з’ясуємо, які моделі називають інформаційними і чим особлива математична модель.</p>
+      <ul class="plan" aria-label="План уроку">
+        <li><a href="#warm">Розминка · 3 хв</a></li>
+        <li><a href="#theory">Нове · 10 хв</a></li>
+        <li><a href="#tasks">Практикум · 20 хв</a></li>
+        <li><a href="#test">Тест · 5 хв</a></li>
+        <li><a href="#card">Картка моделі · 5 хв</a></li>
+        <li><a href="#sum">Підсумок · 2 хв</a></li>
+      </ul>
+    </div>
+    <div class="cubebox">
+      <div class="scene" id="scene" aria-label="3D-куб: шість моделей кота Мурчика. Тягни, щоб обертати">
+        <div class="cube" id="cube">
+          <div class="face f-front"><span class="lab">Оригінал</span><h4>Кіт Мурчик</h4>
+            <svg viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="104" cy="112" rx="56" ry="24" fill="#9CA3AF"/><path d="M150 112 C190 110 186 70 168 74" stroke="#9CA3AF" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="92" cy="70" r="36" fill="#9CA3AF"/><polygon points="62,52 64,18 88,40" fill="#9CA3AF"/><polygon points="122,52 120,18 96,40" fill="#9CA3AF"/><polygon points="68,46 69,28 82,40" fill="#F9A8D4"/><polygon points="116,46 115,28 102,40" fill="#F9A8D4"/><ellipse cx="78" cy="68" rx="7" ry="8" fill="#F59E0B"/><ellipse cx="106" cy="68" rx="7" ry="8" fill="#F59E0B"/><ellipse cx="78" cy="68" rx="2" ry="6" fill="#111"/><ellipse cx="106" cy="68" rx="2" ry="6" fill="#111"/><polygon points="88,82 96,82 92,87" fill="#F472B6"/><path d="M60 84 L40 80 M60 88 L40 92 M124 84 L144 80 M124 88 L144 92" stroke="#4B5563" stroke-width="1.5"/></svg></div>
+          <div class="face f-right"><span class="lab">Словесна модель</span><h4>Опис</h4><p style="margin:0">Мурчик — сірий британський кіт. Йому 3 роки, він важить 4 кг. Очі в нього помаранчеві. Найбільше любить спати на підвіконні.</p></div>
+          <div class="face f-back"><span class="lab">Таблична модель</span><h4>Властивість — значення</h4><table><tr><td>Порода</td><td>британська</td></tr><tr><td>Колір шерсті</td><td>сірий</td></tr><tr><td>Вік</td><td>3 роки</td></tr><tr><td>Маса</td><td>4 кг</td></tr><tr><td>Колір очей</td><td>помаранчевий</td></tr></table></div>
+          <div class="face f-left"><span class="lab">Графічна модель</span><h4>Схема</h4>
+            <svg viewBox="0 0 200 130" aria-hidden="true" font-family="Manrope,Arial" font-size="10" fill="currentColor"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="96" cy="100" rx="46" ry="20"/><circle cx="86" cy="62" r="28"/><polyline points="64,48 66,22 82,38"/><polyline points="108,48 106,22 90,38"/><path d="M140 100 C172 98 170 66 156 68"/></g><g stroke="#C2410C" stroke-width="1"><line x1="66" y1="22" x2="30" y2="14"/><line x1="96" y1="60" x2="150" y2="34"/><line x1="160" y1="74" x2="176" y2="92"/><line x1="72" y1="114" x2="34" y2="122"/></g><text x="2" y="14">вухо</text><text x="152" y="34">очі</text><text x="166" y="104">хвіст</text><text x="2" y="126">тулуб</text><circle cx="76" cy="60" r="3"/><circle cx="96" cy="60" r="3"/></svg></div>
+          <div class="face f-top"><span class="lab">Математична модель</span><h4>Формула</h4><p style="margin:0">Скільки води треба коту на добу:</p><pre style="font-size:14px">V = 50 · m
+m = 4 кг
+V = 50 · 4 = 200 мл</pre><p class="note" style="margin:0">V — об’єм води (мл), m — маса кота (кг)</p></div>
+          <div class="face f-bottom"><span class="lab">Комп’ютерна модель</span><h4>Запис у базі ветклініки</h4><pre>{
+  ім’я: "Мурчик",
+  порода: "британська",
+  вік: 3,
+  маса_кг: 4,
+  щеплення: так
+}</pre></div>
+        </div>
+      </div>
+      <div class="facebtns" id="facebtns" role="group" aria-label="Повернути куб до грані">
+        <button type="button" data-face="front" aria-pressed="true">Оригінал</button>
+        <button type="button" data-face="right" aria-pressed="false">Словесна</button>
+        <button type="button" data-face="back" aria-pressed="false">Таблична</button>
+        <button type="button" data-face="left" aria-pressed="false">Графічна</button>
+        <button type="button" data-face="top" aria-pressed="false">Математична</button>
+        <button type="button" data-face="bottom" aria-pressed="false">Комп’ютерна</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WARM-UP -->
+  <section class="blk" id="warm">
+    <p class="kick">01 · Розминка</p>
+    <div class="hd"><h2>Правда чи міф?</h2><span class="note">Без балів — пригадуємо минулий урок</span></div>
+    <div class="card"><div class="myth" id="myth"></div></div>
+  </section>
+
+  <!-- THEORY -->
+  <section class="blk" id="theory">
+    <p class="kick">02 · Нове</p>
+    <div class="hd"><h2>Що таке інформаційна модель</h2></div>
+    <div class="card">
+      <p class="def"><b>Інформаційна модель</b> — це модель, у якій властивості об’єкта, процесу чи явища описано <mark>за допомогою інформації</mark>: тексту, таблиці, малюнка, схеми, формули.</p>
+      <p>Матеріальну модель можна взяти в руки: іграшкового кота, глобус, макет літака. Інформаційну модель ми <b>читаємо, бачимо чи слухаємо</b>. Вона зберігається на папері, в комп’ютері або в пам’яті людини.</p>
+      <h3>Форми подання інформаційних моделей</h3>
+      <div class="forms">
+        <div class="form"><i>Аа</i><b>Словесна</b><span>опис, оповідання, інструкція, оголошення, загадка</span></div>
+        <div class="form"><i>▦</i><b>Таблична</b><span>розклад, таблиця «властивість — значення», журнал</span></div>
+        <div class="form"><i>✎</i><b>Графічна</b><span>малюнок, схема, карта, план, креслення, діаграма</span></div>
+        <div class="form"><i>∑</i><b>Математична</b><span>формула, рівняння, графік залежності</span></div>
+        <div class="form"><i>&lt;/&gt;</i><b>Комп’ютерна</b><span>інформаційна модель, яку зберігає й опрацьовує комп’ютер: база даних, симулятор, 3D-модель</span></div>
+      </div>
+      <h3>Математична модель</h3>
+      <p class="def"><b>Математична модель</b> — інформаційна модель, у якій властивості об’єкта та зв’язки між ними описано <mark>математичними поняттями</mark>: числами, формулами, рівняннями, графіками.</p>
+      <div class="tscroll"><table class="vs">
+        <tr><th>Ситуація</th><th>Математична модель</th><th>Що означають літери</th></tr>
+        <tr><td>Довжина паркану навколо грядки</td><td class="mono">P = 2 · (a + b)</td><td>a, b — довжина і ширина грядки</td></tr>
+        <tr><td>Площа кімнати для лінолеуму</td><td class="mono">S = a · b</td><td>a, b — довжина і ширина кімнати</td></tr>
+        <tr><td>Шлях велосипедиста</td><td class="mono">s = v · t</td><td>v — швидкість, t — час</td></tr>
+        <tr><td>Вартість покупки</td><td class="mono">C = ціна · n</td><td>n — кількість товару</td></tr>
+        <tr><td>Задача «задумали число, додали 5, отримали 12»</td><td class="mono">x + 5 = 12</td><td>x — задумане число</td></tr>
+      </table></div>
+      <p class="note" style="margin-top:8px">Графік зміни температури за тиждень — теж математична модель: він показує, як одна величина залежить від іншої.</p>
+      <h3>Етапи побудови моделі</h3>
+      <p class="note">Натискай на кроки, щоб побачити приклад для Мурчика.</p>
+      <ul class="steps" id="steps"></ul>
+      <div class="stepout" id="stepout" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section class="blk" id="tasks">
+    <p class="kick">03 · Практикум</p>
+    <div class="hd"><h2>Будуємо моделі</h2><span class="note">6 завдань · 9 балів</span></div>
+
+    <div class="card task" id="t1">
+      <h3><span class="n">1</span> Мета визначає модель <span class="pts" id="p1">0 з 2</span></h3>
+      <p>Об’єкт — учень 6 класу Андрій. Його ім’я є в кожній моделі. Для кожної мети познач <b>лише істотні</b> властивості — ті, без яких модель не працюватиме, і не більше.</p>
+      <div class="ptabs" role="tablist" id="purTabs"></div>
+      <p id="purTxt" style="font-weight:700"></p>
+      <div class="props" id="props"></div>
+      <p style="margin-top:12px"><button type="button" class="btn" id="purChk">Перевірити</button></p>
+      <p class="msg" id="purMsg"></p>
+    </div>
+
+    <div class="card task" id="t2">
+      <h3><span class="n">2</span> Зі словесної моделі — у табличну <span class="pts" id="p2">0 з 2</span></h3>
+      <p>Прочитай опис і заповни таблицю. Числа пиши цифрами.</p>
+      <div class="grid2">
+        <div class="txt">Марс — <b>четверта</b> від Сонця планета Сонячної системи. Його називають Червоною планетою, бо поверхня має <b>червонуватий</b> колір через оксиди заліза. Діаметр Марса приблизно <b>6779</b> км — майже вдвічі менший за земний. Навколо Марса обертаються <b>два</b> невеликі супутники: Фобос і Деймос. Один оберт навколо Сонця Марс робить приблизно за <b>687</b> земних діб.</div>
+        <div class="tscroll"><table class="mtab">
+          <tr><th>Властивість</th><th>Значення</th></tr>
+          <tr><td>Номер планети від Сонця</td><td><input data-k="pos" aria-label="Номер планети від Сонця"></td></tr>
+          <tr><td>Колір поверхні</td><td><input data-k="col" aria-label="Колір поверхні"></td></tr>
+          <tr><td>Діаметр, км</td><td><input data-k="dia" aria-label="Діаметр, км" inputmode="numeric"></td></tr>
+          <tr><td>Кількість супутників</td><td><input data-k="sat" aria-label="Кількість супутників" inputmode="numeric"></td></tr>
+          <tr><td>Тривалість року, земних діб</td><td><input data-k="year" aria-label="Тривалість року, земних діб" inputmode="numeric"></td></tr>
+        </table></div>
+      </div>
+      <p style="margin-top:12px"><button type="button" class="btn" id="marsChk">Перевірити</button></p>
+      <p class="msg" id="marsMsg"></p>
+    </div>
+
+    <div class="card task" id="t3">
+      <h3><span class="n">3</span> Бліц: яка це форма? <span class="pts" id="p3">0 з 1</span></h3>
+      <p>12 карток. Для кожної моделі обери форму подання. Зараховується найкращий результат.</p>
+      <div class="speed">
+        <div class="sp-stage"><div class="sp-card" id="spCard"></div></div>
+        <div>
+          <div class="sp-btns" id="spBtns"></div>
+          <div class="sp-bar"><i id="spBar"></i></div>
+          <p class="note" id="spInfo" style="margin:0"></p>
+          <p class="msg" id="spMsg"></p>
+          <button type="button" class="btn ghost sm" id="spAgain">Почати знову</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card task" id="t4">
+      <h3><span class="n">4</span> Грядка: досліджуємо модель <span class="pts" id="p4">0 з 1</span></h3>
+      <p>Тато має <b>20 м</b> сітки для паркану навколо прямокутної грядки. Змінюй довжину й ширину. Знайди розміри, за яких на паркан піде рівно 20 м сітки, а площа грядки буде <b>найбільшою</b>.</p>
+      <div class="garden">
+        <svg viewBox="0 0 280 280" id="gSvg" role="img" aria-label="Грядка в масштабі: одна клітинка — 1 м²"></svg>
+        <div>
+          <div class="sl"><label for="ga"><b>Довжина a</b></label><input id="ga" type="range" min="1" max="10" value="7"><output id="gao">7 м</output></div>
+          <div class="sl"><label for="gb"><b>Ширина b</b></label><input id="gb" type="range" min="1" max="10" value="2"><output id="gbo">2 м</output></div>
+          <div class="calc" id="gCalc"></div>
+          <p class="msg" id="gMsg"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card task" id="t5">
+      <h3><span class="n">5</span> Конструктор формул <span class="pts" id="p5">0 з 2</span></h3>
+      <p>Склади математичну модель кожної ситуації: натискай на картки внизу. Клацни на картку у формулі, щоб прибрати її.</p>
+      <div class="fx" id="fx"></div>
+    </div>
+
+    <div class="card task" id="t6">
+      <h3><span class="n">6</span> Читаємо графік <span class="pts" id="p6">0 з 1</span></h3>
+      <p>Графік — математична модель зміни температури повітря опівдні протягом тижня. За графіком дай відповіді.</p>
+      <div class="chart"><svg viewBox="0 0 560 270" id="chart" role="img" aria-label="Графік температури з понеділка по неділю"></svg></div>
+      <div id="chQ"></div>
+      <p><button type="button" class="btn" id="chChk">Перевірити</button></p>
+      <p class="msg" id="chMsg"></p>
+    </div>
+  </section>
+
+  <!-- TEST -->
+  <section class="blk" id="test">
+    <p class="kick">04 · Тест</p>
+    <div class="hd"><h2>Перевір себе</h2><span class="pts" id="p7">0 з 3</span></div>
+    <div class="card"><div id="quiz"></div><button type="button" class="btn" id="qChk">Перевірити тест</button><p class="msg" id="qMsg"></p></div>
+  </section>
+
+  <!-- MODEL CARD -->
+  <section class="blk" id="card">
+    <p class="kick">05 · Творче завдання</p>
+    <div class="hd"><h2>Картка моделі</h2><span class="note">Без балів — покажи вчителю</span></div>
+    <div class="card">
+      <p>Обери об’єкт — свого улюбленця, телефон, улюблену книжку чи місто. Визнач мету й запиши 4–6 істотних властивостей. Сторінка сама складе словесну й табличну моделі на картці. Переверни її, щоб побачити обидві.</p>
+      <div class="mk">
+        <div>
+          <div class="fld"><label for="mObj">Об’єкт</label><input id="mObj" type="text" autocomplete="off" placeholder="Мій пес Бім"></div>
+          <div class="fld"><label for="mGoal">Мета моделі</label><select id="mGoal"><option>оголошення про загублену тварину</option><option>картка для ветеринара</option><option>опис для продажу</option><option>знайомство з однокласниками</option><option>довідка для туриста</option></select></div>
+          <p style="font-weight:800;font-size:14px;margin:0 0 4px">Властивості та значення</p>
+          <div class="rows" id="mRows"></div>
+          <p style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="mAdd">+ Додати рядок</button><button type="button" class="btn sm" id="mFlip">Перевернути картку</button></p>
+          <p class="msg" id="mMsg"></p>
+        </div>
+        <div class="flip" id="mCard"><div class="in">
+          <div class="side fr"><span class="lab">Словесна модель</span><h4 id="mT1"></h4><p id="mVerb" style="font:16px/1.6 Georgia,serif"></p><span class="hole"></span></div>
+          <div class="side bk"><span class="lab">Таблична модель</span><h4 id="mT2"></h4><table id="mTab"></table><span class="hole"></span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="blk" id="sum">
+    <p class="kick">06 · Підсумок</p>
+    <div class="hd"><h2>Мої бали</h2></div>
+    <div class="card">
+      <table class="sum" id="sumT"></table>
+      <div class="grade"><span class="big" id="gBig">0</span><div><b id="gWho">Оцінка за урок</b><br><span class="note" id="gTxt">Виконай завдання, щоб отримати оцінку.</span></div></div>
+    </div>
+  </section>
+
+  <footer><span>Інформатика, 6 клас. Тема 5 «Моделювання», урок 28.</span><button type="button" class="btn rust sm" id="clearBottom">Очистити</button></footer>
+</div>
+<a href="#sum" class="float" id="float">0 / 12</a>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e;}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmt(n){return String(Math.round(n*10)/10).replace(".",",");}
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var store={get:function(k){try{return window.localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{window.localStorage.setItem(k,v);}catch(e){}}};
+var resets=[];
+var P={p1:0,p2:0,p3:0,p4:0,p5:0,p6:0,p7:0};
+var MAX={p1:2,p2:2,p3:1,p4:1,p5:2,p6:1,p7:3};
+var NAMES={p1:"1. Мета визначає модель",p2:"2. Словесна → таблична",p3:"3. Бліц: форма подання",p4:"4. Грядка",p5:"5. Конструктор формул",p6:"6. Читаємо графік",p7:"Тест"};
+
+/* name */
+var nameIn=$("#name"); nameIn.value=store.get("u28_name")||"";
+nameIn.addEventListener("input",function(){store.set("u28_name",nameIn.value);update();});
+
+/* ===== CUBE ===== */
+var cube=$("#cube"),scene=$("#scene");
+var FACES={front:[0,0],right:[0,-90],back:[0,-180],left:[0,90],top:[-90,0],bottom:[90,0]};
+var rx=-14,ry=-24;
+function applyCube(){cube.style.transform="rotateX("+rx+"deg) rotateY("+ry+"deg)";}
+applyCube();
+var drag=null;
+scene.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};cube.classList.add("drag");try{scene.setPointerCapture(e.pointerId);}catch(er){}});
+scene.addEventListener("pointermove",function(e){if(!drag)return;ry+=(e.clientX-drag.x)*0.5;rx-=(e.clientY-drag.y)*0.5;rx=Math.max(-90,Math.min(90,rx));drag={x:e.clientX,y:e.clientY};applyCube();});
+function endDrag(){if(!drag)return;drag=null;cube.classList.remove("drag");$$("#facebtns button").forEach(function(b){b.setAttribute("aria-pressed","false");});}
+scene.addEventListener("pointerup",endDrag);scene.addEventListener("pointercancel",endDrag);
+$$("#facebtns button").forEach(function(b){b.addEventListener("click",function(){
+  var f=FACES[b.getAttribute("data-face")];
+  var base=Math.round(ry/360)*360; rx=f[0]; ry=base+f[1];
+  applyCube(); $$("#facebtns button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+});});
+
+/* ===== WARM-UP ===== */
+(function(){
+  var M=[
+    ["Модель має всі властивості оригіналу.",false,"Ні. Модель зберігає лише істотні для мети властивості."],
+    ["Глобус — модель Землі.",true,"Так, це матеріальна модель."],
+    ["Розклад уроків — таблична модель.",true,"Так, дані подано в рядках і стовпцях."],
+    ["Для однієї й тієї самої мети потрібна однакова кількість моделей.",false,"Ні. Для одного об’єкта можна створити багато моделей — залежно від мети."]
+  ];
+  var host=$("#myth");
+  function build(){
+    host.innerHTML="";
+    M.forEach(function(m){
+      var r=el("div","row");r.innerHTML='<span class="t">'+m[0]+'</span>';
+      var g=el("span");g.style.display="flex";g.style.gap="6px";
+      [["Правда",true],["Міф",false]].forEach(function(o){
+        var b=el("button","",o[0]);b.type="button";
+        b.addEventListener("click",function(){
+          if(r.getAttribute("data-d"))return; r.setAttribute("data-d","1");
+          var ok=o[1]===m[1]; r.classList.add(ok?"right":"wrong");
+          r.appendChild(el("span","ex",(ok?"Правильно! ":"Ні. ")+m[2]));
+        });
+        g.appendChild(b);
+      });
+      r.appendChild(g);host.appendChild(r);
+    });
+  }
+  build(); resets.push(build);
+})();
+
+/* ===== STEPS ===== */
+(function(){
+  var S=[["Мета","Навіщо модель? Мета: картка для ветеринара, щоб лікар знав про Мурчика головне."],
+    ["Істотні властивості","Для ветеринара важливі вік, маса, порода, щеплення. Улюблене місце для сну — не істотне."],
+    ["Форма подання","Найзручніша для картки — таблиця «властивість — значення»."],
+    ["Побудова","Заповнюємо таблицю: вік — 3 роки, маса — 4 кг, порода — британська, щеплення — є."],
+    ["Перевірка","Чи досягнуто мети? Лікар має все потрібне? Якщо ні — уточнюємо модель і повертаємося до кроку 2."]];
+  var ul=$("#steps"),out=$("#stepout");
+  S.forEach(function(s,i){
+    var li=el("li"),b=el("button","",'<b>'+(i+1)+'</b>'+s[0]);b.type="button";b.setAttribute("aria-pressed","false");
+    b.addEventListener("click",function(){$$("button",ul).forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});out.innerHTML="<b>Крок "+(i+1)+". "+s[0]+".</b> "+s[1];});
+    li.appendChild(b);ul.appendChild(li);
+  });
+  function rs(){$$("button",ul)[0].click();}
+  rs(); resets.push(rs);
+})();
+
+/* ===== TASK 1: purposes ===== */
+(function(){
+  var PROPS=["Зріст","Маса","Група крові","Алергії","Улюблений колір","Оцінки з математики","Номер класу","Час бігу на 60 м","Розмір взуття"];
+  var PUR=[
+    {n:"Медична картка",t:"Мета: медична картка для шкільної медсестри.",a:["Зріст","Маса","Група крові","Алергії"]},
+    {n:"Шкільний журнал",t:"Мета: запис у шкільному журналі з математики.",a:["Номер класу","Оцінки з математики"]},
+    {n:"Подарунок",t:"Мета: друзі купують Андрію кросівки на день народження.",a:["Улюблений колір","Розмір взуття"]}
+  ];
+  var cur=0,sel,done,tabs=$("#purTabs"),box=$("#props"),msg=$("#purMsg");
+  function init(){sel=PUR.map(function(){return {};});done=PUR.map(function(){return false;});cur=0;renderTabs();show();P.p1=0;}
+  function renderTabs(){
+    tabs.innerHTML="";
+    PUR.forEach(function(p,i){var b=el("button",done[i]?"done":"",p.n);b.type="button";b.setAttribute("role","tab");b.setAttribute("aria-selected",i===cur?"true":"false");
+      b.addEventListener("click",function(){cur=i;renderTabs();show();});tabs.appendChild(b);});
+  }
+  function show(){
+    $("#purTxt").textContent=PUR[cur].t; box.innerHTML=""; msg.textContent="";
+    PROPS.forEach(function(p){var b=el("button","prop",p);b.type="button";b.setAttribute("aria-pressed",sel[cur][p]?"true":"false");
+      b.addEventListener("click",function(){sel[cur][p]=!sel[cur][p];b.setAttribute("aria-pressed",sel[cur][p]?"true":"false");$$(".prop",box).forEach(function(x){x.classList.remove("right","wrong","miss");});});
+      box.appendChild(b);});
+  }
+  $("#purChk").addEventListener("click",function(){
+    var a=PUR[cur].a,extra=0,miss=0;
+    $$(".prop",box).forEach(function(b){var p=b.textContent,s=!!sel[cur][p],need=a.indexOf(p)>-1;
+      b.classList.remove("right","wrong","miss");
+      if(s&&need)b.classList.add("right");else if(s&&!need){b.classList.add("wrong");extra++;}else if(!s&&need){b.classList.add("miss");miss++;}});
+    if(!extra&&!miss){done[cur]=true;msg.className="msg ok";
+      var nx=done.indexOf(false); msg.textContent="Модель точна!"+(nx>-1?" Перейди до мети «"+PUR[nx].n+"».":" Усі три мети виконано.");}
+    else{msg.className="msg no";msg.textContent=(extra?"Зайвих властивостей: "+extra+". ":"")+(miss?"Пропущено істотних: "+miss+" (позначено пунктиром).":"");}
+    P.p1=done.filter(Boolean).length*2/3; renderTabs(); update();
+  });
+  init(); resets.push(init);
+})();
+
+/* ===== TASK 2: Mars ===== */
+(function(){
+  var ins=$$("#t2 input"),msg=$("#marsMsg");
+  function norm(s){return s.toLowerCase().replace(/\s+/g,"").replace(/’|'/g,"");}
+  var CHK={
+    pos:function(v){v=norm(v);return v==="4"||v.indexOf("четверт")===0||v==="4-а"||v==="4а";},
+    col:function(v){v=norm(v);return v.indexOf("черв")>-1||v.indexOf("ірж")>-1||v.indexOf("руд")>-1;},
+    dia:function(v){return norm(v).replace(/[^0-9]/g,"")==="6779";},
+    sat:function(v){v=norm(v);return v==="2"||v==="два";},
+    year:function(v){return norm(v).replace(/[^0-9]/g,"")==="687";}
+  };
+  ins.forEach(function(i){i.addEventListener("input",function(){i.classList.remove("right","wrong");});});
+  $("#marsChk").addEventListener("click",function(){
+    var ok=0,empty=0;
+    ins.forEach(function(i){var k=i.getAttribute("data-k");if(!i.value.trim()){empty++;i.classList.remove("right","wrong");return;}var g=CHK[k](i.value);if(g)ok++;i.classList.toggle("right",g);i.classList.toggle("wrong",!g);});
+    P.p2=Math.max(P.p2,ok*0.4);
+    msg.className="msg "+(ok===5?"ok":"no");
+    msg.textContent=ok===5?"Табличну модель Марса побудовано правильно!":"Правильно "+ok+" з 5."+(empty?" Порожніх клітинок: "+empty+".":"")+" Знайди відповіді в тексті.";
+    update();
+  });
+  resets.push(function(){ins.forEach(function(i){i.value="";i.classList.remove("right","wrong");});msg.textContent="";P.p2=0;});
+})();
+
+/* ===== TASK 3: speed ===== */
+(function(){
+  var F=["Словесна","Таблична","Графічна","Математична"];
+  var C=[["Оголошення про загублене цуценя","«Зник рудий цуцик, відгукується на Бім…»",0],["Розклад руху поїздів","",1],["Карта метро","",2],["Формула швидкості","v = s : t",3],
+    ["Інструкція до чайника","",0],["Таблиця множення","",1],["Креслення шафи","",2],["Рівняння","x + 5 = 12",3],
+    ["Вірш-опис осені","",0],["Турнірна таблиця чемпіонату","",1],["Діаграма оцінок класу","",2],["Периметр квадрата","P = 4 · a",3]];
+  var order,i,ok,best=0,lock=false,card=$("#spCard"),btns=$("#spBtns"),bar=$("#spBar"),info=$("#spInfo"),msg=$("#spMsg");
+  F.forEach(function(f,k){var b=el("button","",f);b.type="button";b.addEventListener("click",function(){answer(k,b);});btns.appendChild(b);});
+  function start(){order=shuffle(C);i=0;ok=0;msg.textContent="";$$("button",btns).forEach(function(b){b.disabled=false;});show();}
+  function show(){
+    bar.style.width=(i/C.length*100)+"%";
+    if(i>=C.length){
+      card.innerHTML='<small>РЕЗУЛЬТАТ</small>'+ok+' з '+C.length; $$("button",btns).forEach(function(b){b.disabled=true;});
+      best=Math.max(best,ok);P.p3=best/C.length;update();
+      msg.className="msg "+(ok>=10?"ok":"no");msg.textContent=ok===C.length?"Ідеально!":"Найкращий результат: "+best+" з "+C.length+". Можна спробувати ще раз.";
+      info.textContent="";return;
+    }
+    var c=order[i]; card.innerHTML='<small>КАРТКА '+(i+1)+' З '+C.length+'</small>'+c[0]+(c[1]?'<span class="ex">'+c[1]+'</span>':'');
+    info.textContent="Правильно: "+ok;
+    if(card.animate&&!reduce)card.animate([{transform:"rotateY(-80deg)",opacity:0},{transform:"rotateY(0)",opacity:1}],{duration:350,easing:"ease-out"});
+  }
+  function answer(k,b){
+    if(lock||i>=C.length)return; lock=true;
+    var good=order[i][2]===k; if(good)ok++;
+    b.style.background=good?"var(--ok-bg)":"var(--bad-bg)";
+    msg.className="msg "+(good?"ok":"no");msg.textContent=good?"Так!":"Ні, це "+F[order[i][2]].toLowerCase()+" модель.";
+    setTimeout(function(){b.style.background="";lock=false;i++;show();},good?450:1100);
+  }
+  $("#spAgain").addEventListener("click",start);
+  start(); resets.push(function(){best=0;P.p3=0;start();});
+})();
+
+/* ===== TASK 4: garden ===== */
+(function(){
+  var a=$("#ga"),b=$("#gb"),svg=$("#gSvg"),calc=$("#gCalc"),msg=$("#gMsg"),U=26,O=10;
+  function draw(){
+    var A=+a.value,B=+b.value,Pm=2*(A+B),S=A*B;
+    $("#gao").textContent=A+" м";$("#gbo").textContent=B+" м";
+    var s='<g stroke="#e5dcc5" stroke-width="1">';
+    for(var k=0;k<=10;k++){s+='<line x1="'+(O+k*U)+'" y1="'+O+'" x2="'+(O+k*U)+'" y2="'+(O+10*U)+'"/><line x1="'+O+'" y1="'+(O+k*U)+'" x2="'+(O+10*U)+'" y2="'+(O+k*U)+'"/>';}
+    s+='</g><rect x="'+O+'" y="'+O+'" width="'+(A*U)+'" height="'+(B*U)+'" fill="#86C59B" fill-opacity=".55" stroke="'+(Pm===20?"#1F6B4E":"#C2410C")+'" stroke-width="4" stroke-dasharray="7 4"/>';
+    s+='<text x="'+(O+A*U/2)+'" y="'+(O+B*U/2+6)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="16" fill="#1E2B24">'+S+' м²</text>';
+    svg.innerHTML=s;
+    calc.innerHTML="P = 2 · ("+A+" + "+B+") = <b>"+Pm+" м</b><br>S = "+A+" · "+B+" = <b>"+S+" м²</b>";
+    if(Pm!==20){msg.className="msg no";msg.textContent=Pm<20?"Сітки лишається: "+(20-Pm)+" м.":"Сітки не вистачить: бракує "+(Pm-20)+" м.";}
+    else if(S<25){msg.className="msg no";msg.textContent="Периметр 20 м. А чи можна отримати більшу площу?";}
+    else{msg.className="msg ok";msg.textContent="Найбільша площа — 25 м², коли грядка квадратна: 5 × 5 м!";if(!P.p4){P.p4=1;update();}}
+  }
+  a.addEventListener("input",draw);b.addEventListener("input",draw);
+  function rs(){a.value=7;b.value=2;P.p4=0;draw();}
+  rs(); resets.push(rs);
+})();
+
+/* ===== TASK 5: formulas ===== */
+(function(){
+  var T=[
+    {q:"Олівець коштує 12 грн. Скільки коштують <b>n</b> олівців?",lhs:"C =",tk:["12","n","·","+",":","2"],vars:["n"],f:function(v){return 12*v.n;}},
+    {q:"Квадрат має сторону <b>a</b>. Чому дорівнює його периметр?",lhs:"P =",tk:["4","a","·","+","2","b"],vars:["a","b"],f:function(v){return 4*v.a;}},
+    {q:"Велосипедист їде зі швидкістю <b>v</b> км/год протягом <b>t</b> год. Який шлях він проїде?",lhs:"s =",tk:["v","t","·","+",":","2"],vars:["v","t"],f:function(v){return v.v*v.t;}},
+    {q:"У класі <b>m</b> дівчат і <b>k</b> хлопців. Скільки всього учнів?",lhs:"N =",tk:["m","k","+","·","−","2"],vars:["m","k"],f:function(v){return v.m+v.k;}}
+  ];
+  var host=$("#fx"),state;
+  function evalF(arr,vals){
+    var map={"·":"*",":":"/","−":"-","+":"+"};
+    var js=arr.map(function(t){if(map[t])return map[t];if(/^[0-9]+$/.test(t))return t;return "v."+t;}).join(" ");
+    try{var r=(new Function("v","return ("+js+");"))(vals);return typeof r==="number"&&isFinite(r)?r:NaN;}catch(e){return NaN;}
+  }
+  function build(){
+    host.innerHTML="";state=T.map(function(){return {arr:[],done:false};});
+    T.forEach(function(t,i){
+      var d=el("div","fxi");d.innerHTML='<p>'+(i+1)+'. '+t.q+'</p>';
+      var slot=el("div","slot");d.appendChild(slot);
+      var pal=el("div","pal");
+      shuffle(t.tk).forEach(function(k){var b=el("button","",k);b.type="button";b.setAttribute("aria-label","Додати "+k);b.addEventListener("click",function(){if(state[i].done||state[i].arr.length>=7)return;state[i].arr.push(k);draw();});pal.appendChild(b);});
+      var cl=el("button","x","Стерти все");cl.type="button";cl.addEventListener("click",function(){if(state[i].done)return;state[i].arr=[];draw();});pal.appendChild(cl);
+      var ck=el("button","x","Перевірити");ck.type="button";ck.style.borderColor="var(--fg)";pal.appendChild(ck);
+      d.appendChild(pal);var m=el("p","msg");d.appendChild(m);host.appendChild(d);
+      function draw(){
+        slot.innerHTML='<span class="lhs">'+t.lhs+'</span>';
+        if(!state[i].arr.length)slot.appendChild(el("span","ph","збери формулу"));
+        state[i].arr.forEach(function(k,j){var b=el("button","tk",k);b.type="button";b.setAttribute("aria-label","Прибрати "+k);b.addEventListener("click",function(){if(state[i].done)return;state[i].arr.splice(j,1);draw();});slot.appendChild(b);});
+        m.textContent="";
+      }
+      ck.addEventListener("click",function(){
+        if(state[i].done)return;
+        var good=state[i].arr.length>0,tests=[[3,7],[5,2],[11,4]];
+        tests.forEach(function(tv){var v={};t.vars.forEach(function(n,q){v[n]=tv[q];});var r=evalF(state[i].arr,v);if(isNaN(r)||Math.abs(r-t.f(v))>1e-9)good=false;});
+        if(good){state[i].done=true;d.classList.add("done");m.className="msg ok";m.textContent="Правильно! Це математична модель ситуації.";}
+        else{var r0=evalF(state[i].arr,{n:1,a:1,b:1,v:1,t:1,m:1,k:1});m.className="msg no";m.textContent=isNaN(r0)?"Формула неповна: між числами й літерами потрібен знак дії.":"Формула рахує не те. Підстав числа й перевір.";}
+        P.p5=state.filter(function(s){return s.done;}).length*0.5;update();
+      });
+      draw();
+    });
+  }
+  build(); resets.push(function(){P.p5=0;build();});
+})();
+
+/* ===== TASK 6: chart ===== */
+(function(){
+  var D=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],V=[-2,1,3,0,-4,-1,2];
+  var svg=$("#chart"),L=50,R=530,Tp=20,B=230,mn=-5,mx=4;
+  function y(v){return Tp+(mx-v)/(mx-mn)*(B-Tp);}
+  function x(i){return L+i*(R-L)/6;}
+  var s="";
+  for(var v=mn;v<=mx;v++){s+='<line x1="'+L+'" x2="'+R+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(v===0?"#1E2B24":"#e5dcc5")+'" stroke-width="'+(v===0?1.5:1)+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" fill="#555">'+(v>0?"+":"")+v+'</text>';}
+  D.forEach(function(d,i){s+='<text x="'+x(i)+'" y="'+(B+24)+'" text-anchor="middle" font-family="Manrope,Arial" font-weight="700" font-size="14" fill="#333">'+d+'</text>';});
+  s+='<polyline fill="none" stroke="#C2410C" stroke-width="3" points="'+V.map(function(v,i){return x(i)+","+y(v);}).join(" ")+'"/>';
+  V.forEach(function(v,i){s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="6" fill="#fff" stroke="#C2410C" stroke-width="3"/>';});
+  s+='<text x="'+(L+4)+'" y="14" font-family="Manrope,Arial" font-size="12" fill="#555">t, °C</text>';
+  svg.innerHTML=s;
+  var Q=[["Який день був найтеплішим?",D,"Ср"],["Який день був найхолоднішим?",D,"Пт"],["На скільки градусів потеплішало з п’ятниці до неділі?",["на 2°","на 4°","на 6°","на 8°"],"на 6°"]];
+  var host=$("#chQ");
+  Q.forEach(function(q,i){var r=el("div","qrow");r.innerHTML='<label for="cq'+i+'">'+q[0]+'</label>';var s2=el("select");s2.id="cq"+i;s2.innerHTML='<option value="">—</option>'+q[1].map(function(o){return '<option>'+o+'</option>';}).join("");s2.addEventListener("change",function(){s2.classList.remove("right","wrong");});r.appendChild(s2);host.appendChild(r);});
+  $("#chChk").addEventListener("click",function(){
+    var ok=0;Q.forEach(function(q,i){var s2=$("#cq"+i);if(!s2.value){s2.classList.remove("right","wrong");return;}var g=s2.value===q[2];if(g)ok++;s2.classList.toggle("right",g);s2.classList.toggle("wrong",!g);});
+    P.p6=Math.max(P.p6,ok/3);var m=$("#chMsg");m.className="msg "+(ok===3?"ok":"no");m.textContent=ok===3?"Ти вмієш читати математичну модель-графік!":"Правильно "+ok+" з 3.";update();
+  });
+  resets.push(function(){Q.forEach(function(q,i){var s2=$("#cq"+i);s2.value="";s2.classList.remove("right","wrong");});$("#chMsg").textContent="";P.p6=0;});
+})();
+
+/* ===== TEST ===== */
+(function(){
+  var Q=[
+    {q:"Інформаційна модель — це…",o:["модель, яку можна потримати в руках","опис об’єкта за допомогою тексту, таблиці, схеми чи формули","точна копія оригіналу","лише фотографія об’єкта"],r:1,w:"Інформаційна модель описує властивості об’єкта за допомогою інформації."},
+    {q:"Яка модель НЕ є інформаційною?",o:["розклад уроків","карта метро","макет літака з пластику","формула s = v · t"],r:2,w:"Макет — матеріальна модель: його можна взяти в руки."},
+    {q:"Математична модель — це інформаційна модель, у якій властивості описано…",o:["словами без чисел","малюнками","математичними поняттями: формулами, рівняннями, графіками","лише таблицями"],r:2,w:"Формули, рівняння, графіки — математична мова."},
+    {q:"Від чого залежить, які властивості включити до моделі?",o:["від мети моделювання","від кольору оригіналу","від кількості слів","від програми на комп’ютері"],r:0,w:"Мета визначає, які властивості істотні."},
+    {q:"З чого починають побудову моделі?",o:["з вибору кольорів","з визначення мети","з перевірки моделі","з малювання схеми"],r:1,w:"Перший крок — мета."},
+    {q:"Грядка 6 м × 4 м. Яка модель допоможе знайти, скільки треба сітки для паркану?",o:["S = a · b","P = 2 · (a + b)","s = v · t","x + 5 = 12"],r:1,w:"Довжина паркану — периметр: 2 · (6 + 4) = 20 м."}
+  ];
+  var host=$("#quiz"),pick,L=["а","б","в","г"];
+  function build(){
+    host.innerHTML="";pick={};$("#qChk").disabled=false;$("#qMsg").textContent="";
+    Q.forEach(function(q,n){var fs=el("fieldset","q");fs.innerHTML='<legend>'+(n+1)+'. '+q.q+'</legend>';var box=el("div","opts");
+      q.o.forEach(function(o,j){var b=el("button","opt",L[j]+") "+o);b.type="button";b.addEventListener("click",function(){if(fs.getAttribute("data-d"))return;pick[n]=j;$$(".opt",box).forEach(function(x){x.classList.toggle("sel",x===b);});});box.appendChild(b);});
+      fs.appendChild(box);host.appendChild(fs);});
+  }
+  var conf=false;
+  $("#qChk").addEventListener("click",function(){
+    var miss=Q.filter(function(_,n){return pick[n]===undefined;}).length,m=$("#qMsg");
+    if(miss&&!conf){conf=true;m.className="msg no";m.textContent="Без відповіді: "+miss+". Натисни ще раз, щоб перевірити як є.";return;}
+    conf=false;var ok=0;
+    $$("fieldset",host).forEach(function(fs,n){var q=Q[n],v=pick[n]===undefined?-1:pick[n],g=v===q.r;if(g)ok++;fs.setAttribute("data-d","1");
+      $$(".opt",fs).forEach(function(b,j){b.disabled=true;if(j===q.r)b.classList.add("right");else if(j===v)b.classList.add("wrong");});
+      fs.appendChild(el("div","fb "+(g?"ok":"no"),(g?"Правильно. ":"Не зовсім. ")+q.w));});
+    $("#qChk").disabled=true;P.p7=ok*0.5;m.className="msg "+(ok>=5?"ok":"no");m.textContent="Результат: "+ok+" з "+Q.length+".";update();
+  });
+  build(); resets.push(function(){P.p7=0;conf=false;build();});
+})();
+
+/* ===== MODEL CARD ===== */
+(function(){
+  var rows=$("#mRows"),obj=$("#mObj"),goal=$("#mGoal"),card=$("#mCard");
+  var DEF=[["Порода",""],["Колір",""],["Вік",""]];
+  function addRow(p,v){
+    if($$(".r",rows).length>=8){$("#mMsg").className="msg no";$("#mMsg").textContent="Досить 8 властивостей — модель має бути простою.";return;}
+    var r=el("div","r");
+    var a=el("input");a.placeholder="Властивість";a.value=p||"";a.setAttribute("aria-label","Властивість");
+    var b=el("input");b.placeholder="Значення";b.value=v||"";b.setAttribute("aria-label","Значення");
+    var x=el("button","","×");x.type="button";x.setAttribute("aria-label","Видалити рядок");
+    x.addEventListener("click",function(){r.remove();render();});
+    a.addEventListener("input",render);b.addEventListener("input",render);
+    r.appendChild(a);r.appendChild(b);r.appendChild(x);rows.appendChild(r);render();
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function render(){
+    var name=obj.value.trim()||"Мій об’єкт",pr=[];
+    $$(".r",rows).forEach(function(r){var i=$$("input",r);var p=i[0].value.trim(),v=i[1].value.trim();if(p&&v)pr.push([p,v]);});
+    $("#mT1").textContent=name;$("#mT2").textContent=name;
+    var verb="Мета: "+goal.value+". ";
+    verb+=pr.length?esc(name)+": "+pr.map(function(x){return esc(x[0].toLowerCase())+" — "+esc(x[1]);}).join("; ")+".":"Заповни властивості, і тут з’явиться опис.";
+    $("#mVerb").innerHTML=verb;
+    $("#mTab").innerHTML='<tr><th>Властивість</th><th>Значення</th></tr>'+(pr.length?pr.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>';}).join(""):'<tr><td colspan="2">поки порожньо</td></tr>');
+    var m=$("#mMsg");
+    if(pr.length>=4){m.className="msg ok";m.textContent="Готово! Твоя модель має "+pr.length+" властивост"+(pr.length<5?"і":"ей")+". Переверни картку.";}else{m.className="msg";m.textContent=pr.length?"Ще "+(4-pr.length)+" — і модель готова.":"";}
+  }
+  obj.addEventListener("input",render);goal.addEventListener("change",render);
+  $("#mAdd").addEventListener("click",function(){addRow("","");});
+  $("#mFlip").addEventListener("click",function(){card.classList.toggle("on");});
+  card.addEventListener("click",function(){card.classList.toggle("on");});
+  function rs(){rows.innerHTML="";obj.value="";goal.selectedIndex=0;card.classList.remove("on");DEF.forEach(function(d){addRow(d[0],d[1]);});addRow("","");}
+  rs(); resets.push(rs);
+})();
+
+/* ===== SUMMARY ===== */
+function update(){
+  var tot=0,h='<tr><th>Завдання</th><th>Бали</th></tr>';
+  Object.keys(P).forEach(function(k){
+    tot+=P[k]; h+='<tr><td>'+NAMES[k]+'</td><td>'+fmt(P[k])+' з '+MAX[k]+'</td></tr>';
+    var e=$("#"+k); if(e){e.textContent=fmt(P[k])+" з "+MAX[k]; e.classList.toggle("full",Math.abs(P[k]-MAX[k])<1e-9);}
+  });
+  h+='<tr><th>Разом</th><th>'+fmt(tot)+' з 12</th></tr>';
+  $("#sumT").innerHTML=h;
+  var g=Math.round(tot);
+  $("#gBig").textContent=g; $("#float").textContent=fmt(tot)+" / 12";
+  var nm=nameIn.value.trim();
+  $("#gWho").textContent=(nm?nm+", о":"О")+"цінка за урок: "+g;
+  $("#gTxt").textContent=tot<0.05?"Виконай завдання, щоб отримати оцінку.":(g>=10?"Чудова робота! Покажи цей екран учителю.":g>=7?"Добре! Повернися до завдань, де бали неповні.":"Пройди ще раз завдання з неповними балами.");
+}
+
+/* ===== CLEAR ===== */
+var timer=null,cbtns=[$("#clearTop"),$("#clearBottom")];
+function clearAll(){resets.forEach(function(fn){fn();});Object.keys(P).forEach(function(k){P[k]=0;});update();window.scrollTo(0,0);}
+cbtns.forEach(function(btn){btn.addEventListener("click",function(){
+  if(!btn.getAttribute("data-ask")){cbtns.forEach(function(b){b.setAttribute("data-ask","1");b.textContent="Точно очистити? Натисни ще раз";});
+    timer=setTimeout(function(){cbtns.forEach(function(b){b.removeAttribute("data-ask");b.textContent="Очистити";});},4000);}
+  else{clearTimeout(timer);cbtns.forEach(function(b){b.removeAttribute("data-ask");b.textContent="Очистити";});clearAll();}});});
+
+update();
+})();
+</script>
+</body>
+</html>
